@@ -1,0 +1,429 @@
+{
+ "name": "Facility booking system",
+ "client": "Sample state agency",
+ "budget": 560000,
+ "confirmed": true,
+ "factors": [
+  3,
+  2,
+  3,
+  2,
+  2,
+  4,
+  3,
+  3,
+  2,
+  2,
+  2,
+  3,
+  2,
+  2
+ ],
+ "functions": [
+  {
+   "module": "Users and access",
+   "name": "Sign in",
+   "type": "EI",
+   "files": 1,
+   "fields": 9,
+   "required": true,
+   "page": "31"
+  },
+  {
+   "module": "Users and access",
+   "name": "Register user",
+   "type": "EI",
+   "files": 2,
+   "fields": 12,
+   "required": true,
+   "page": "31"
+  },
+  {
+   "module": "Users and access",
+   "name": "Manage roles",
+   "type": "EI",
+   "files": 2,
+   "fields": 13,
+   "required": true,
+   "page": "32"
+  },
+  {
+   "module": "Users and access",
+   "name": "User list",
+   "type": "EQ",
+   "files": 1,
+   "fields": 10,
+   "required": true,
+   "page": "32"
+  },
+  {
+   "module": "Users and access",
+   "name": "User records",
+   "type": "ILF",
+   "files": 2,
+   "fields": 31,
+   "required": true,
+   "page": "31"
+  },
+  {
+   "module": "Users and access",
+   "name": "Agency single sign-on",
+   "type": "EIF",
+   "files": 2,
+   "fields": 32,
+   "required": true,
+   "page": "33"
+  },
+  {
+   "module": "Booking",
+   "name": "Submit booking",
+   "type": "EI",
+   "files": 3,
+   "fields": 15,
+   "required": true,
+   "page": "36"
+  },
+  {
+   "module": "Booking",
+   "name": "Change or cancel booking",
+   "type": "EI",
+   "files": 2,
+   "fields": 10,
+   "required": true,
+   "page": "37"
+  },
+  {
+   "module": "Booking",
+   "name": "Approve or reject booking",
+   "type": "EI",
+   "files": 2,
+   "fields": 11,
+   "required": true,
+   "page": "37"
+  },
+  {
+   "module": "Booking",
+   "name": "Check availability",
+   "type": "EQ",
+   "files": 2,
+   "fields": 14,
+   "required": true,
+   "page": "36"
+  },
+  {
+   "module": "Booking",
+   "name": "Booking calendar",
+   "type": "EQ",
+   "files": 4,
+   "fields": 17,
+   "required": true,
+   "page": "38"
+  },
+  {
+   "module": "Booking",
+   "name": "Booking records",
+   "type": "ILF",
+   "files": 2,
+   "fields": 30,
+   "required": true,
+   "page": "36"
+  },
+  {
+   "module": "Booking",
+   "name": "Confirmation slip",
+   "type": "EO",
+   "files": 2,
+   "fields": 13,
+   "required": true,
+   "page": "38"
+  },
+  {
+   "module": "Facilities",
+   "name": "Add or edit facility",
+   "type": "EI",
+   "files": 2,
+   "fields": 12,
+   "required": true,
+   "page": "41"
+  },
+  {
+   "module": "Facilities",
+   "name": "Upload photos",
+   "type": "EI",
+   "files": 1,
+   "fields": 11,
+   "required": false,
+   "page": "41"
+  },
+  {
+   "module": "Facilities",
+   "name": "Facility details",
+   "type": "EQ",
+   "files": 2,
+   "fields": 12,
+   "required": true,
+   "page": "42"
+  },
+  {
+   "module": "Facilities",
+   "name": "Facility records",
+   "type": "ILF",
+   "files": 2,
+   "fields": 31,
+   "required": true,
+   "page": "41"
+  },
+  {
+   "module": "Facilities",
+   "name": "Report damage",
+   "type": "EI",
+   "files": 2,
+   "fields": 12,
+   "required": false,
+   "page": "43"
+  },
+  {
+   "module": "Facilities",
+   "name": "Maintenance schedule",
+   "type": "EQ",
+   "files": 2,
+   "fields": 15,
+   "required": false,
+   "page": "43"
+  },
+  {
+   "module": "Payment",
+   "name": "Record payment",
+   "type": "EI",
+   "files": 3,
+   "fields": 12,
+   "required": true,
+   "page": "46"
+  },
+  {
+   "module": "Payment",
+   "name": "Refund",
+   "type": "EI",
+   "files": 2,
+   "fields": 11,
+   "required": true,
+   "page": "47"
+  },
+  {
+   "module": "Payment",
+   "name": "Receipt",
+   "type": "EO",
+   "files": 2,
+   "fields": 14,
+   "required": true,
+   "page": "47"
+  },
+  {
+   "module": "Payment",
+   "name": "Payment records",
+   "type": "ILF",
+   "files": 2,
+   "fields": 33,
+   "required": true,
+   "page": "46"
+  },
+  {
+   "module": "Payment",
+   "name": "Payment gateway",
+   "type": "EIF",
+   "files": 2,
+   "fields": 30,
+   "required": true,
+   "page": "48"
+  },
+  {
+   "module": "Reports and audit",
+   "name": "Management dashboard",
+   "type": "EO",
+   "files": 4,
+   "fields": 15,
+   "required": true,
+   "page": "51"
+  },
+  {
+   "module": "Reports and audit",
+   "name": "Monthly usage report",
+   "type": "EO",
+   "files": 2,
+   "fields": 14,
+   "required": true,
+   "page": "52"
+  },
+  {
+   "module": "Reports and audit",
+   "name": "Revenue report",
+   "type": "EO",
+   "files": 4,
+   "fields": 17,
+   "required": true,
+   "page": "52"
+  },
+  {
+   "module": "Reports and audit",
+   "name": "Export to Excel",
+   "type": "EO",
+   "files": 1,
+   "fields": 10,
+   "required": false,
+   "page": "53"
+  },
+  {
+   "module": "Reports and audit",
+   "name": "View audit log",
+   "type": "EQ",
+   "files": 2,
+   "fields": 13,
+   "required": true,
+   "page": "54"
+  },
+  {
+   "module": "Reports and audit",
+   "name": "Audit records",
+   "type": "ILF",
+   "files": 1,
+   "fields": 17,
+   "required": true,
+   "page": "54"
+  },
+  {
+   "module": "Notifications",
+   "name": "Notification settings",
+   "type": "EI",
+   "files": 1,
+   "fields": 11,
+   "required": true,
+   "page": "56"
+  },
+  {
+   "module": "Notifications",
+   "name": "Message templates",
+   "type": "EI",
+   "files": 1,
+   "fields": 8,
+   "required": false,
+   "page": "56"
+  },
+  {
+   "module": "Notifications",
+   "name": "Email and SMS service",
+   "type": "EIF",
+   "files": 1,
+   "fields": 16,
+   "required": true,
+   "page": "57"
+  },
+  {
+   "module": "Notifications",
+   "name": "Message history",
+   "type": "EQ",
+   "files": 1,
+   "fields": 12,
+   "required": false,
+   "page": "57"
+  }
+ ],
+ "costs": [
+  {
+   "name": "Security test",
+   "qty": 1,
+   "unit": "test",
+   "rate": 18000,
+   "monthly": false
+  },
+  {
+   "name": "User training",
+   "qty": 6,
+   "unit": "sessions",
+   "rate": 1500,
+   "monthly": false
+  },
+  {
+   "name": "Data migration",
+   "qty": 1,
+   "unit": "job",
+   "rate": 12000,
+   "monthly": false
+  },
+  {
+   "name": "Manuals and handover",
+   "qty": 1,
+   "unit": "set",
+   "rate": 5000,
+   "monthly": false
+  },
+  {
+   "name": "Site visits",
+   "qty": 12,
+   "unit": "trips",
+   "rate": 250,
+   "monthly": false
+  },
+  {
+   "name": "Bond and insurance charges",
+   "qty": 1,
+   "unit": "lot",
+   "rate": 4500,
+   "monthly": false
+  },
+  {
+   "name": "Hosting in Malaysia",
+   "qty": 36,
+   "unit": "months",
+   "rate": 1500,
+   "monthly": true
+  },
+  {
+   "name": "Backup and monitoring",
+   "qty": 36,
+   "unit": "months",
+   "rate": 250,
+   "monthly": true
+  },
+  {
+   "name": "Email and SMS credits",
+   "qty": 36,
+   "unit": "months",
+   "rate": 200,
+   "monthly": true
+  },
+  {
+   "name": "Support after go-live",
+   "qty": 24,
+   "unit": "months",
+   "rate": 2500,
+   "monthly": true
+  }
+ ],
+ "risks": [
+  {
+   "name": "Single sign-on is harder than expected",
+   "chance": "medium",
+   "cost": 25000
+  },
+  {
+   "name": "Old booking data is messy",
+   "chance": "high",
+   "cost": 12000
+  },
+  {
+   "name": "Agency takes long to approve",
+   "chance": "high",
+   "cost": 15000
+  },
+  {
+   "name": "Agency asks for more features",
+   "chance": "medium",
+   "cost": 30000
+  },
+  {
+   "name": "Payment gateway approval is delayed",
+   "chance": "low",
+   "cost": 10000
+  }
+ ]
+}

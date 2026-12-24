@@ -1,0 +1,8 @@
+__pycache__/
+.DS_Store
+*.skill
+/tender-price.zip
+# Real company data stays out of the repository
+/private/
+/tenders/
+settings.local.json

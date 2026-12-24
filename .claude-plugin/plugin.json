@@ -1,0 +1,7 @@
+{
+  "name": "tender-price",
+  "description": "Price a tender or quotation in plain words: set up our figures, decide whether to bid, work out the need, price software, equipment, support or training, check the price against the agency's method and past awards, and explain perolehan rules.",
+  "version": "0.4.0",
+  "author": {"name": "afiqiqmal"},
+  "license": "MIT"
+}

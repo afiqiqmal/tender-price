@@ -1,0 +1,392 @@
+{
+ "name": "Community Hall Booking System",
+ "client": "Sample District Council",
+ "budget": 500000,
+ "budget_before_sst": false,
+ "valid_days": 90,
+ "closing": "2027-01-15",
+ "build_months": 8,
+ "duration_months": 44,
+ "contract": {
+  "bond_months": 56,
+  "bond_percent": 5
+ },
+ "scope": "full",
+ "confirmed": true,
+ "functions": [
+  {
+   "module": "Users and access",
+   "name": "Public registration",
+   "type": "EI",
+   "required": true,
+   "page": "4"
+  },
+  {
+   "module": "Users and access",
+   "name": "Sign in",
+   "type": "EI",
+   "required": true,
+   "page": "4"
+  },
+  {
+   "module": "Users and access",
+   "name": "Reset password",
+   "type": "EI",
+   "required": true,
+   "page": "4"
+  },
+  {
+   "module": "Users and access",
+   "name": "Manage staff users and roles",
+   "type": "EI",
+   "required": true,
+   "page": "4"
+  },
+  {
+   "module": "Users and access",
+   "name": "List staff users and roles",
+   "type": "EQ",
+   "required": true,
+   "page": "4"
+  },
+  {
+   "module": "Users and access",
+   "name": "Users and roles records",
+   "type": "ILF",
+   "required": true,
+   "page": "4"
+  },
+  {
+   "module": "Users and access",
+   "name": "Council sign-on service",
+   "type": "EIF",
+   "required": true,
+   "page": "4",
+   "question": "Which sign-on service does the council use, and does it follow a common standard?",
+   "answer": "The council's sign-on service follows a common standard (SAML or OpenID Connect), and the council gives us test access",
+   "bigger": {
+    "answer": "An older or custom service that needs its own connection work",
+    "points": 2
+   }
+  },
+  {
+   "module": "Halls and booking",
+   "name": "Manage halls, rates, photos and opening hours",
+   "type": "EI",
+   "required": true,
+   "page": "5"
+  },
+  {
+   "module": "Halls and booking",
+   "name": "List halls",
+   "type": "EQ",
+   "required": true,
+   "page": "5"
+  },
+  {
+   "module": "Halls and booking",
+   "name": "Hall records",
+   "type": "ILF",
+   "required": true,
+   "page": "5"
+  },
+  {
+   "module": "Halls and booking",
+   "name": "Check hall availability on a calendar",
+   "type": "EQ",
+   "required": true,
+   "page": "5"
+  },
+  {
+   "module": "Halls and booking",
+   "name": "Submit booking",
+   "type": "EI",
+   "required": true,
+   "page": "5"
+  },
+  {
+   "module": "Halls and booking",
+   "name": "Change or cancel booking",
+   "type": "EI",
+   "required": true,
+   "page": "5",
+   "question": "What happens to the payment when a booking is changed or cancelled?",
+   "answer": "One set of change and cancellation rules applies to all halls, and price differences are settled by staff",
+   "bigger": {
+    "answer": "Different rules and charges for each hall, worked out by the system",
+    "points": 2
+   }
+  },
+  {
+   "module": "Halls and booking",
+   "name": "Approve or reject booking",
+   "type": "EI",
+   "required": true,
+   "page": "5",
+   "question": "How many approval levels does a booking need?",
+   "answer": "Each booking needs one approval by one staff member",
+   "bigger": {
+    "answer": "Two or more approval levels",
+    "points": 2
+   }
+  },
+  {
+   "module": "Halls and booking",
+   "name": "View own bookings",
+   "type": "EQ",
+   "required": true,
+   "page": "5"
+  },
+  {
+   "module": "Halls and booking",
+   "name": "Booking records",
+   "type": "ILF",
+   "required": true,
+   "page": "5"
+  },
+  {
+   "module": "Halls and booking",
+   "name": "Rate hall after event",
+   "type": "EI",
+   "required": false,
+   "page": "5"
+  },
+  {
+   "module": "Halls and booking",
+   "name": "Rating records",
+   "type": "ILF",
+   "required": false,
+   "page": "5"
+  },
+  {
+   "module": "Payment",
+   "name": "Pay online",
+   "type": "EI",
+   "required": true,
+   "page": "6"
+  },
+  {
+   "module": "Payment",
+   "name": "Issue receipt",
+   "type": "EO",
+   "required": true,
+   "page": "6"
+  },
+  {
+   "module": "Payment",
+   "name": "Process deposit refund",
+   "type": "EI",
+   "required": true,
+   "page": "6",
+   "question": "What are the deposit refund rules?",
+   "answer": "Staff record a full or part deposit refund with one approval, and the council pays the money out itself",
+   "bigger": {
+    "answer": "Several approval levels, and refunds sent automatically through the payment gateway",
+    "points": 2
+   }
+  },
+  {
+   "module": "Payment",
+   "name": "Record cash payment",
+   "type": "EI",
+   "required": true,
+   "page": "6"
+  },
+  {
+   "module": "Payment",
+   "name": "Payment, refund and receipt records",
+   "type": "ILF",
+   "required": true,
+   "page": "6"
+  },
+  {
+   "module": "Payment",
+   "name": "Council payment gateway",
+   "type": "EIF",
+   "required": true,
+   "page": "6"
+  },
+  {
+   "module": "Reports and messages",
+   "name": "Maintain message templates",
+   "type": "EI",
+   "required": true,
+   "page": "7"
+  },
+  {
+   "module": "Reports and messages",
+   "name": "List message templates",
+   "type": "EQ",
+   "required": true,
+   "page": "7"
+  },
+  {
+   "module": "Reports and messages",
+   "name": "Message template records",
+   "type": "ILF",
+   "required": true,
+   "page": "7"
+  },
+  {
+   "module": "Reports and messages",
+   "name": "Monthly collection report",
+   "type": "EO",
+   "required": true,
+   "page": "7"
+  },
+  {
+   "module": "Reports and messages",
+   "name": "Hall usage report",
+   "type": "EO",
+   "required": true,
+   "page": "7"
+  },
+  {
+   "module": "Reports and messages",
+   "name": "Refund report",
+   "type": "EO",
+   "required": true,
+   "page": "7"
+  },
+  {
+   "module": "Reports and messages",
+   "name": "Export reports to Excel",
+   "type": "EO",
+   "required": true,
+   "page": "7"
+  },
+  {
+   "module": "Reports and messages",
+   "name": "Management dashboard",
+   "type": "EO",
+   "required": true,
+   "page": "7",
+   "question": "What should the management dashboard show?",
+   "answer": "The dashboard is one page showing bookings, collections and hall usage",
+   "bigger": {
+    "answer": "Several dashboards with filters and drill-down",
+    "points": 2
+   }
+  },
+  {
+   "module": "Reports and messages",
+   "name": "Search audit log",
+   "type": "EQ",
+   "required": true,
+   "page": "7"
+  },
+  {
+   "module": "Reports and messages",
+   "name": "Audit log records",
+   "type": "ILF",
+   "required": true,
+   "page": "7"
+  }
+ ],
+ "costs": [
+  {
+   "item": "hosting",
+   "qty": 36,
+   "page": "3"
+  },
+  {
+   "item": "backup",
+   "qty": 36,
+   "page": "3"
+  },
+  {
+   "item": "sms",
+   "qty": 36,
+   "page": "7",
+   "question": "How many emails and SMS are sent each month?",
+   "answer": "Email and SMS use stays within a standard monthly volume, to be agreed at the start of the project",
+   "bigger": {
+    "answer": "Double the standard volume",
+    "rate": 400
+   }
+  },
+  {
+   "item": "support",
+   "qty": 24,
+   "start_month": 13,
+   "page": "2"
+  },
+  {
+   "item": "security_test",
+   "qty": 1,
+   "page": "3"
+  },
+  {
+   "item": "training",
+   "qty": 5,
+   "page": "3"
+  },
+  {
+   "item": "migration",
+   "qty": 1,
+   "page": "3"
+  },
+  {
+   "item": "manuals",
+   "qty": 1,
+   "page": "2",
+   "question": "Is one set of manuals in two languages enough?",
+   "answer": "One set of manuals is given, with the same content in Bahasa Melayu and English",
+   "bigger": {
+    "answer": "Two sets, one written separately for each language",
+    "qty": 2
+   }
+  },
+  {
+   "name": "Public liability insurance",
+   "qty": 1,
+   "unit": "policy",
+   "rate": 2500,
+   "page": "2",
+   "source": "Made-up price for this sample"
+  },
+  {
+   "name": "Door access tablet",
+   "qty": 2,
+   "unit": "units",
+   "rate": 1200,
+   "page": "3",
+   "question": "What must the door access tablets do, and must they work with the booking system?",
+   "answer": "We supply the 2 tablets only. Connecting them to the booking system or the door locks is not included",
+   "bigger": {
+    "answer": "Tablets check the booking and open the door, one more input and one outside system",
+    "points": 9
+   },
+   "sst": false,
+   "source": "Made-up price for this sample",
+   "quote_until": "2027-04-30"
+  }
+ ],
+ "risks": [
+  {
+   "item": "old_data"
+  },
+  {
+   "item": "outside_access"
+  },
+  {
+   "item": "security_retest"
+  },
+  {
+   "item": "more_features"
+  },
+  {
+   "item": "late_delivery",
+   "penalty_per_day": 300
+  }
+ ],
+ "terms": [
+  "Delivery: within 8 months",
+  "Hosting: in Malaysia for 36 months, with daily backup",
+  "Warranty: 12 months from go-live",
+  "Support: 24 months after the warranty ends",
+  "Payment: in stages, within 60 days of each invoice",
+  "Handover: source code, and manuals in Bahasa Melayu and English",
+  "Stamp duty is not included"
+ ]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "tender-price",
+  "owner": {"name": "afiqiqmal"},
+  "metadata": {"description": "Price tenders and quotations in Malaysia, in plain words"},
+  "plugins": [
+    {"name": "tender-price", "source": "./", "description": "Price tenders and quotations, with perolehan rules and price checks"}
+  ]
+}

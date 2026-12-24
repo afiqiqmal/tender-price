@@ -1,0 +1,51 @@
+{
+  "sample_rates": true,
+  "company": "[YOUR COMPANY]",
+  "hours_per_point": 10,
+  "fast_hours_per_point": 7,
+  "slow_hours_per_point": 15,
+  "hours_per_day": 8,
+  "overhead_percent": 25,
+  "profit_percent": 15,
+  "lowest_profit_percent": 7,
+  "sst_percent": 8,
+  "warranty_fix_percent": 5,
+  "yearly_price_rise_percent": 3,
+  "days_client_pays_late": 60,
+  "loan_interest_percent": 7,
+  "bond_fee_percent": 1.5,
+  "stamp_duty_percent": 0.1,
+  "day_cost": {
+    "Project manager": 909.55,
+    "Business analyst": 652.00,
+    "Developer": 540.40,
+    "Tester": 523.23,
+    "Design and DevOps": 643.42
+  },
+  "stages": {
+    "Start and requirements": {"share": 12, "Project manager": 25, "Business analyst": 55, "Developer": 5, "Tester": 5, "Design and DevOps": 10},
+    "Design": {"share": 18, "Project manager": 12, "Business analyst": 20, "Developer": 28, "Tester": 5, "Design and DevOps": 35},
+    "Build": {"share": 45, "Project manager": 8, "Business analyst": 5, "Developer": 75, "Tester": 7, "Design and DevOps": 5},
+    "Testing": {"share": 15, "Project manager": 10, "Business analyst": 10, "Developer": 30, "Tester": 45, "Design and DevOps": 5},
+    "Go-live": {"share": 10, "Project manager": 20, "Business analyst": 15, "Developer": 30, "Tester": 15, "Design and DevOps": 20}
+  },
+  "risk_items": {
+    "old_data": {"name": "Old data is messy", "use_when": "old records must be moved in", "chance": "high", "cost": 12000},
+    "outside_access": {"name": "Access to an outside system comes late", "use_when": "the system connects to any outside system", "chance": "medium", "cost": 12000},
+    "security_retest": {"name": "Security test must be repeated", "use_when": "a security test is required", "chance": "medium", "cost": 10000},
+    "more_features": {"name": "Agency asks for more than agreed", "use_when": "there is any unclear point", "chance": "medium", "cost": 15000},
+    "late_delivery": {"name": "Delivery is 30 days late", "use_when": "the tender has a daily late penalty", "chance": "medium", "days": 30}
+  },
+  "cost_items": {
+    "security_test": {"name": "Security test", "unit": "test", "rate": 10000},
+    "training": {"name": "User training", "unit": "sessions", "rate": 1500},
+    "migration": {"name": "Data migration", "unit": "job", "rate": 12000},
+    "manuals": {"name": "Manuals and handover", "unit": "set", "rate": 5000},
+    "site_visit": {"name": "Site visits", "unit": "trips", "rate": 250},
+    "bond": {"name": "Bond and insurance charges", "unit": "lot", "rate": 4500},
+    "hosting": {"name": "Hosting in Malaysia", "unit": "months", "rate": 1000, "monthly": true},
+    "backup": {"name": "Backup and monitoring", "unit": "months", "rate": 250, "monthly": true},
+    "sms": {"name": "Email and SMS credits", "unit": "months", "rate": 200, "monthly": true},
+    "support": {"name": "Support after go-live", "unit": "months", "rate": 2500, "monthly": true}
+  }
+}
