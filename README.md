@@ -4,7 +4,7 @@ Helps you work out the price for a tender or quotation in Malaysia, for governme
 
 It works inside an AI tool such as Claude, ChatGPT or Claude Code. **[Install it](INSTALL.md)** once, then ask in your own words.
 
-[How it works](#how-it-works) · [What you can ask](#what-you-can-ask) · [What you get](#what-you-get) · [Real answers](#real-answers) · [Before you send](#before-you-send) · [Our figures](#our-figures)
+[How it works](#how-it-works) · [What you can ask](#what-you-can-ask) · [What you get](#what-you-get) · [Real answers](#real-answers) · [Who does the work](#who-does-the-work) · [Before you send](#before-you-send) · [Our figures](#our-figures)
 
 ## How it works
 
@@ -21,6 +21,7 @@ flowchart LR
 |---|---|
 | **You** | Attach the tender, correct the list, confirm it, and decide the price |
 | **The AI** | Reads every page, lists the work, finds hidden costs, asks about unclear points, and explains |
+| **The helpers** | On a large job, extra AI workers read, check and research at the same time. [See who does what](#who-does-the-work) |
 | **The calculator** | Does all the sums. The same list always gives the same price |
 
 The AI may read a tender slightly differently each time. That is why step 3 matters: you confirm the list before you get a final price.
@@ -53,6 +54,8 @@ Copy any of these and change the details. You can write in English or Malay.
 | | `What if our profit is 10%?` | For the sample: RM455,950 |
 | | `What if we offer RM450,000?` | For the sample: profit falls to RM32,775, still above our lowest accepted profit |
 | | `It is over budget. What can we do?` | Choices that fit, or what would have to change |
+| **You want ideas** | `We want to win this but RM500,000 is tight. Give us ideas` | Up to five ideas, what each does to the price, the catch, and the one to choose |
+| **You need to know more first** | `Do deep research: what does signing in with MyDigital ID really need, and what does it cost us?` | A short report with links, dates and how far to trust each source, and what it changes in our price. It takes a few minutes and uses more of your AI plan |
 | **You already have a price** | `Is RM430,000 reasonable for this?` | How it compares with the government's method, our cost and our lowest accepted profit |
 | **Something is unclear** | `Write the questions I should send to the client` | A short message, with none of our prices or costs in it |
 | | `Do we include service tax in our offer?` | A plain answer, with a link to the government circular |
@@ -177,6 +180,24 @@ It asked eight simple questions, such as "What goes wrong today, and who feels i
 
 </details>
 
+## Who does the work
+
+The AI works like a senior tender estimator on your side: careful with money, honest when a price is too low, and always with one recommendation. It is still an AI, so it will not claim experience it does not have.
+
+It picks who does each part, so a simple job stays quick and cheap and a large one is checked twice.
+
+| Part of the job | Who does it | Model |
+|---|---|---|
+| All the sums | The calculator | None, so it is free and always the same |
+| Talking, listing the work, ideas and advice | The AI you are chatting with | The one you chose |
+| Reading more than 150 pages | Reader helpers, side by side | Haiku, the cheapest |
+| Deep research | One researcher for each question | Sonnet, the middle one |
+| Checking the list against the tender, for more than 40 pages or RM500,000 and above | A checker who has not seen the list before | Opus, a strong one |
+
+You do not need to choose anything. Say `keep it cheap` to skip the checker, or `use the best` to run every helper on Opus. [Why these models](skills/tender-price/references/helpers.md#where-this-comes-from).
+
+**The helpers work in Claude Code and Cowork.** In the ordinary Claude chat, ChatGPT and other tools, the AI does the same steps by itself, one after another.
+
 ## Before you send
 
 - **Ask a second person to check `working.xlsx`.** The AI can misread a tender.
@@ -204,6 +225,7 @@ Use what a person costs the company for a day, not their salary. Add three finis
 | Counting rules | `skills/tender-price/references/counting.md` |
 | Steps the AI follows | `skills/tender-price/SKILL.md` |
 | Perolehan rules, market prices, methods | `skills/tender-price/references/` |
+| Helpers and their models | `agents/` and `skills/tender-price/references/helpers.md` |
 | Figures form | `skills/tender-price/scripts/rates.py` |
 | Formula | `skills/tender-price/scripts/price.py` |
 

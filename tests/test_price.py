@@ -1,6 +1,7 @@
 """Run: python3 -m unittest discover tests"""
 import copy
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -445,6 +446,23 @@ class RatesTest(unittest.TestCase):
             R.write_form(Path(d) / "r.xlsx", R.defaults())
             self.assertTrue(R.load(Path(d) / "r.xlsx")[0]["own_rates"])
         self.assertFalse(R.load(R.ROOT / "settings.json")[0]["own_rates"])
+
+
+class HelpersTest(unittest.TestCase):
+    def test_each_helper_has_its_model_and_cannot_leak(self):
+        expected = {"reader": ("haiku", "Read, Grep, Glob"), "checker": ("opus", "Read, Grep, Glob"),
+                    "researcher": ("sonnet", "WebSearch, WebFetch")}
+        found = {}
+        for f in (ROOT / "agents").glob("*.md"):
+            head = dict(line.split(": ", 1) for line in f.read_text().split("---")[1].strip().splitlines())
+            found[head["name"]] = (head["model"], head["tools"])
+        self.assertEqual(found, expected)
+
+    def test_guides_named_in_the_skill_exist(self):
+        skill = ROOT / "skills/tender-price"
+        for f in [skill / "SKILL.md", *(skill / "references").glob("*.md")]:
+            for name in re.findall(r"`(?:references/)?([a-z-]+\.md)`", f.read_text()):
+                self.assertTrue((skill / "references" / name).exists(), f"{f.name} names {name}")
 
 
 if __name__ == "__main__":

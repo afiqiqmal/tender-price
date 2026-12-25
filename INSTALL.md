@@ -14,6 +14,8 @@ Find the tool you use:
 
 If your AI tool cannot add skills or run Python files, do not use it for this. It would guess the price.
 
+The [helpers](README.md#who-does-the-work) come with options A and C, and work in Claude Code and Cowork. Everywhere else the AI does the same steps by itself.
+
 **The file for options B, D and E:** [download tender-price.zip](https://github.com/afiqiqmal/tender-price/releases/latest/download/tender-price.zip). Do not unzip it.
 
 ## Option A: set it up for everyone
