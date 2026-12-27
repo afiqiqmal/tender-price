@@ -56,6 +56,16 @@ Brazil's guide (SISP 3.0, 2026) counts a changed function at 63% of its size whe
 ## Time
 Normal build time in months is about 3 x the cube root of the staff-months. Finishing in 85% of normal time costs about 14% more, and in 75% about 43% more (COCOMO II). Below that, more people do not help.
 
+Studies of modern tools, read on 28 December 2026. Most measure one developer's task, not a whole project:
+| Finding | Source |
+|---|---|
+| From 19% slower to 56% faster on single tasks | [METR 2025](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/), [Peng 2023](https://arxiv.org/pdf/2302.06590) |
+| 26% more coding tasks finished, 4,867 developers | [Cui 2025](https://economics.mit.edu/sites/default/files/inline-files/draft_copilot_experiments.pdf) |
+| 10% to 15% more output, 25% to 30% when the whole process changes. Writing and testing code is only 25% to 35% of the time | [Bain 2025](https://bain.com/insights/from-pilots-to-payoff-generative-ai-in-software-development-technology-report-2025) |
+| 10% to 25% fewer hours a size point in 2023 to 2025 projects. It does not record which tools were used | [ISBSG 2026](https://www.isbsg.org/wp-content/uploads/2026/02/Short-Paper-2026-02-Impact-of-AI-Assisted-Development-on-Productivity-and-Delivery-Speed.pdf) |
+
+So 10% to 25% less work is a fair reading for a whole project. The steady pace, 80%, is inside it. We found no study that shows a whole project done in half the time or less. The fast (50%) and fastest (30%) paces are our own targets, and need ready-made parts as well as tools.
+
 ## Low prices
 Lines other governments use to ask a bidder to explain, not to reject: United Kingdom 10% under the average or the estimate, India 30% under the estimate, Indonesia under 80% of the estimate. The calculator speaks up at 30% under and 10% over the agency estimate.
 

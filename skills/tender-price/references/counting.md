@@ -79,7 +79,7 @@ Use every item printed under Risks by `rates.py show` whose "Use when" is true f
     {"name": "Fit the readers", "role": "Design and DevOps", "qty": 2, "page": "22"}
   ],
   "risks": [{"item": "old_data"}, {"item": "late_delivery", "penalty_per_day": 300}],
-  "terms": ["Delivery: 8 months from the start date", "Warranty: 12 months from go-live", "Payment: in stages, as in the tender", "Stamp duty is not included"]
+  "terms": ["Warranty: 12 months from go-live", "Payment: in stages, as in the tender", "Stamp duty is not included"]
 }
 ```
 - `item` is a code printed by `rates.py show`. Otherwise give `name`, `unit`, `rate`, and `"monthly": true` when `qty` is months.
@@ -88,12 +88,14 @@ Use every item printed under Risks by `rates.py show` whose "Use when" is true f
 - `page` is the tender page. Leave it out when there is no document.
 - A question that belongs to no single function or cost goes on the closest function. Do not add an empty cost line for it.
 - `question_page` is the page the question comes from, if it is not the function's own page.
-- `terms` are short lines from the tender that the client will read in the quotation: delivery time, warranty, support, payment, and anything not included.
+- `terms` are short lines from the tender that the client will read in the quotation: warranty, support, payment, and anything not included.
 - `answer` is printed in the quotation. Write a full statement that makes sense alone, not "Yes" or "No".
 - A cost can also have `question`, `answer` and `bigger`: `"bigger": {"answer": "Two sets, one for each language", "qty": 2}`.
 - `functions` may be left out when nothing is being built. See `other-work.md` for people, equipment, `profit_percent` and `sst`.
 - `budget_before_sst` is true when the budget excludes SST. The agency's own estimate (Harga Indikatif Jabatan) normally does, because agencies compare prices without it (PK 1.13), even when the tender says offers must include tax. Use false when the tender says the budget itself includes SST. For a private client who does not say, leave it out and ask.
-- `build_months` is the time to build, to check it is long enough. `duration_months` is the whole contract, used for the bond. Leave out what the tender does not say. Without `duration_months` the bond is worked out on the whole price.
+- The script writes the timeline in the quotation, so leave delivery time out of `terms`. When the client fixes the delivery time and wants no plan, set `"show_timeline": false` and put their time in `terms`.
+- `pace`, `pricing`, `price_pace`, `agency_weeks` and `accept_low_price` are in `pace-and-pricing.md`. Leave them out to use our usual ones.
+- `build_months` is the time the client gives from start to go-live, to check that our pace fits. `duration_months` is the whole contract, used for the bond. Leave out what the tender does not say. Without `duration_months` the bond is worked out on the whole price.
 - `similar` holds past awards. See `market.md`.
 - `closing` is the closing date. With `quote_until` on a bought item, the calculator warns when a supplier's price ends before our quotation does.
 - `language` is `en` or `ms`, for the fixed words in the quotation. Use the language of the tender unless the person asks for the other, and tell them which one it will be.

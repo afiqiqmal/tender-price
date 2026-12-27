@@ -18,6 +18,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PRIVATE = Path.home() / ".tender-price"  # the company's own rates live here, never in the repository
 CHANCES = ("low", "medium", "high")
+PACES = ("safe", "steady", "fast", "fastest")
+PRICINGS = ("premium", "standard", "sharp", "volume", "low")
+CHOICES = {"pace": PACES, "pricing": PRICINGS}
 
 # key, label, meaning
 FIGURES = [
@@ -36,7 +39,17 @@ FIGURES = [
     ("hours_per_point", "Hours for one size point", "Leave as it is. Your finished projects replace this figure"),
     ("fast_hours_per_point", "Hours for one size point, fast team", "Leave as it is. Used for the likely price range"),
     ("slow_hours_per_point", "Hours for one size point, slow team", "Leave as it is. Used for the likely price range"),
+    ("pace", "Usual pace", "The timeline we promise: safe, steady, fast or fastest"),
+    ("steady_pace_percent", "Steady pace, % of the traditional time", "80 means a 10-month job takes 8. About what studies of modern tools support"),
+    ("fast_pace_percent", "Fast pace, % of the traditional time", "A target. Needs modern tools and ready-made parts"),
+    ("fastest_pace_percent", "Fastest pace, % of the traditional time", "A target for small, clear jobs with quick approvals"),
+    ("agency_weeks", "Weeks waiting for the client", "Reviews, user testing and approvals, added to every timeline"),
+    ("pricing", "Usual way to price", "premium, standard, sharp, volume or low"),
+    ("premium_profit_percent", "Premium profit, %", "When we are clearly the best choice"),
+    ("volume_profit_percent", "Volume profit, %", "Less on each job, for many small similar jobs"),
 ]
+NEW_LINES = {"pace", "steady_pace_percent", "fast_pace_percent", "fastest_pace_percent", "agency_weeks", "pricing",
+             "premium_profit_percent", "volume_profit_percent"}  # forms made before version 0.6 do not have these
 SHEETS = ("Company", "Day costs", "Standard prices", "Risks", "Finished projects")
 CONFIRMED = "Confirmed by us? Yes or No"
 OLD_CONFIRMED = "Checked with finance? Yes or No"  # forms made before version 0.3
@@ -79,6 +92,8 @@ def merge(base, answers):
     for key, value in answers.items():
         if key not in allowed:
             raise RatesError(f"{key}: not a known figure. Known: {', '.join(sorted(allowed))}")
+        if key in CHOICES and value not in CHOICES[key]:
+            raise RatesError(f"{key}: must be one of {', '.join(CHOICES[key])}, got {value!r}")
         if key == "day_cost":
             out[key].update(value)
         elif key in ("cost_items", "risk_items"):
@@ -142,10 +157,14 @@ def write_form(path, s, past=()):
         v.add(cells)
 
     note = "Fill in the yellow boxes. Keep this file private: it shows your cost and profit"
-    rows = [(label, s.get(key, 0), why) for key, label, why in FIGURES]
+    usual = defaults()
+    rows = [(label, s.get(key, usual[key] if key in NEW_LINES else 0), why) for key, label, why in FIGURES]
     rows.append((CONFIRMED, "No" if s.get("sample_rates") else "Yes", "Put Yes when these figures are right for us. Until then every quotation is marked as a draft"))
     ws = sheet("Company", note, ("What", "Your figure", "What it means"), (44, 26, 74), rows, {1})
     choice(ws, f"B{ws.max_row}", ("Yes", "No"))
+    for i, (key, _, _) in enumerate(FIGURES, 4):
+        if key in CHOICES:
+            choice(ws, f"B{i}", CHOICES[key])
     sheet("Day costs", "What one day of each person costs you. Use an average for the role, never one person's salary",
           ("Role", "Cost for one day, RM"), (34, 26), s["day_cost"].items(), {0, 1}, 6)
     rows = [(i["name"], i["unit"], i.get("rate"), "Yes" if i.get("monthly") else "No", "No" if i.get("sst") is False else "Yes", key)
@@ -205,10 +224,15 @@ def read_form(path):
             raise RatesError(f"{where}: '{label}' is not a known line. Do not rename the first column")
         elif labels[label] == "company":
             s["company"] = str(r[1].value or "").strip() or "[YOUR COMPANY]"
+        elif labels[label] in CHOICES:
+            value, allowed = str(r[1].value or "").strip().lower(), CHOICES[labels[label]]
+            if value not in allowed:
+                raise RatesError(f"{where}: {label} must be one of {', '.join(allowed)}, got {r[1].value!r}")
+            s[labels[label]] = value
         else:
             s[labels[label]] = num(r[1], where, label)
         seen.add(label)
-    lost = [x for x in [*labels, CONFIRMED] if x not in seen]
+    lost = [x for x in [*labels, CONFIRMED] if x not in seen and labels.get(x) not in NEW_LINES]
     if lost:
         raise RatesError(f"Company: missing line '{lost[0]}'")
     standard, s["day_cost"] = list(s["day_cost"]), {}
@@ -345,7 +369,8 @@ def main():
             mark = lambda same: " (default)" if same else ""
             print(f"Rates from: {path} ({state})")
             for key, label, _ in FIGURES:
-                print(f"- {label}: {s.get(key, 0)}{mark(s.get(key) == d.get(key))}")
+                value = s.get(key, d[key] if key in NEW_LINES else 0)
+                print(f"- {label}: {value}{mark(value == d.get(key))}")
             print(f"In everyday words: one simple form takes about {s['hours_per_point'] * SIMPLE_FORM / s['hours_per_day']:g} days of everyone's time, from first talk to go-live. Answer key: days_for_a_simple_form")
             print("Day costs, RM: " + ", ".join(f"{k} {v:,.2f}{mark(v == d['day_cost'].get(k))}" for k, v in s["day_cost"].items()))
             print("Standard prices, use the code as `item`:")

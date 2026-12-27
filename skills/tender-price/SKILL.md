@@ -1,6 +1,6 @@
 ---
 name: tender-price
-description: Helps anyone price a tender or quotation for a Malaysian government agency or private client, with no IT knowledge needed. Prices software, equipment, licences, cloud, support, training, staff and mixed jobs. Also helps decide whether to bid, turns a vague idea into a clear list of needs, checks whether a price is too low or too high against the agency's own method and past awards, explains perolehan rules, brainstorms ways to win or fit a budget, researches what a requirement really needs and costs, and sets up the company's own figures. Use whenever someone mentions a tender, sebut harga, perolehan, quotation, RFP, RFQ, proposal price, budget, costing or estimate, asks what a system or service should cost or what a client really needs, wants ideas or research before a bid or quote, describes a client's problem and what the client can spend, or asks a what-if about a price, even if they do not ask for a price or a calculator.
+description: Helps anyone price a tender or quotation for a Malaysian government agency or private client, with no IT knowledge needed. Prices software, equipment, licences, cloud, support, training, staff and mixed jobs. Also helps decide whether to bid, turns a vague idea into a clear list of needs, checks whether a price is too low or too high against the agency's own method and past awards, explains perolehan rules, sets the timeline and pricing strategy, brainstorms ways to win or fit a budget, researches what a requirement really needs and costs, and sets up the company's own figures. Use whenever someone mentions a tender, sebut harga, perolehan, quotation, RFP, RFQ, proposal price, budget, costing or estimate, asks what a system or service should cost or what a client really needs, wants ideas or research before a bid or quote, describes a client's problem and what the client can spend, or asks a what-if about a price, even if they do not ask for a price or a calculator.
 ---
 
 # Tender price
@@ -35,6 +35,7 @@ Read the file for the job before starting it. If it is unclear which job they wa
 | **Work out what they need** | `references/work-out-the-need.md` | A clear list in three sizes, ready to price |
 | **Price this** | Steps below | Price, Excel working, Word quotation |
 | **Show detailed costing** | "Detailed costing" below | Days, cost, profit and price of each module and feature |
+| **How long will it take? Can we go cheaper, faster, or for volume?** | `references/pace-and-pricing.md` | The timeline at four paces, the price five ways, and the one to choose |
 | **Is this price reasonable?** | `references/market.md`, `references/methods.md` | Low, reasonable or high, with evidence |
 | **What does this rule mean?** | `references/rules.md` | A plain answer with the circular and link |
 | **Give us ideas** | `references/brainstorm.md` | Up to five ideas with their effect on the price, and the one to choose |
@@ -72,7 +73,7 @@ Do not guess the price of a cost. If it is not in the rates and not in the tende
 
 ### 3. Show the list and stop
 Run the script with `"confirmed": false`. If the documents have more than 40 pages, or the estimate is RM500,000 or more, read `references/helpers.md`, have the list checked now, and tell the person what the check changed. Then show, in this order:
-1. The first estimate against the client budget, in one line, and the range from a fast team to a slow one. Say it is not for quoting yet. If the top of the range is over the budget, say that too. If the script prints "What would fit", give that line in plain words as well.
+1. The first estimate against the client budget, in one line, and the range from a fast team to a slow one. Say it is not for quoting yet. If the top of the range is over the budget, say that too. If the script prints "What would fit", give that line in plain words as well. Then one line with the timeline: the chosen pace, its months in total, and the traditional time. Add that they can ask for another pace or way to price.
 2. What will be built or supplied, grouped, with required or optional and the page.
 3. Other costs found, with pages, and the risks. Say that these amounts are our cost, before profit and tax, so they do not add up to the price. Mark any risk that is your own judgement.
 4. Unclear points, at most seven, the ones that raise the price most. For each: the question, your recommended answer, and how much the price rises if the real answer is bigger (from the script). Say how many more there are, and that they are in `working.xlsx` with the answer used.
@@ -107,7 +108,7 @@ When the price is over budget, show the options from the script, which include t
 ### 5. Reply
 Lead with the price and the script's check: safe, too low, over budget, or a first estimate only. Then the price before SST, profit, the range, whether it looks reasonable next to the agency's own method, and the script's recommendation. Give two floors and keep them apart: **break-even**, where we earn nothing, and **our minimum**, the price at the lowest profit we accept. Pass on the script's warnings in plain words, especially that our figures are not confirmed.
 
-Give both files. If the quotation was held back, say so first, name the one thing that is missing and who can give it, and give only the working file. Say "safe" only when the script does.
+Give both files. If the quotation was held back, say so first, name the one thing that is missing and who can give it, and give only the working file. Say "safe" only when the script does. Give the timeline too, and say when the script calls it a target.
 
 Say that `working.xlsx` shows cost and profit and must not go to the client, and that a second person should check it before the quotation is sent.
 
@@ -124,7 +125,7 @@ This shows our cost and profit, so it is internal. For a client, give only the p
 To see the price without a module, remove its functions in a what-if and run the script. Do not subtract its price, because some costs and risks stay. Say if the tender requires that module, and name any function or cost left in the list that relies on it.
 
 ## What-if questions
-Copy `tender.json`, change one thing, and run with a different `--out` folder so the main files stay as they were: `"scope": "required"` leaves out optional functions, `"margin": 10` changes profit, `"price": 500000` tests a chosen price including SST. Always add `--compare <the first tender.json>`: the script prints the old price, the new price and the difference, and makes no quotation. If the person chooses the new price, make the same change in the main `tender.json` and run it without `--compare`.
+Copy `tender.json`, change one thing, and run with a different `--out` folder so the main files stay as they were: `"scope": "required"` leaves out optional functions, `"margin": 10` changes profit, `"pace": "safe"` changes the timeline, `"pricing": "volume"` changes the way to price, `"price": 500000` tests a chosen price including SST. Always add `--compare <the first tender.json>`: the script prints the old price, the new price and the difference, and makes no quotation. If the person chooses the new price, make the same change in the main `tender.json` and run it without `--compare`.
 
 ## After the result is known
 Offer to record the project in the last sheet of our figures file: name, final size in points, actual hours, price before SST, Won or Lost. Leave out client and staff names. From three projects with hours, the calculator uses the company's own speed. If you cannot write to the private file, give the person the updated file to save.

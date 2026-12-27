@@ -4,7 +4,7 @@ Helps you work out the price for a tender or quotation in Malaysia, for governme
 
 It works inside an AI tool such as Claude, ChatGPT or Claude Code. **[Install it](INSTALL.md)** once, then ask in your own words.
 
-[How it works](#how-it-works) · [What you can ask](#what-you-can-ask) · [What you get](#what-you-get) · [Real answers](#real-answers) · [Who does the work](#who-does-the-work) · [Before you send](#before-you-send) · [Our figures](#our-figures)
+[How it works](#how-it-works) · [What you can ask](#what-you-can-ask) · [What you get](#what-you-get) · [Real answers](#real-answers) · [Who does the work](#who-does-the-work) · [Pace and pricing](#pace-and-pricing) · [Before you send](#before-you-send) · [Our figures](#our-figures)
 
 ## How it works
 
@@ -54,6 +54,8 @@ Copy any of these and change the details. You can write in English or Malay.
 | | `What if our profit is 10%?` | For the sample: RM455,950 |
 | | `What if we offer RM450,000?` | For the sample: profit falls to RM32,775, still above our lowest accepted profit |
 | | `It is over budget. What can we do?` | Choices that fit, or what would have to change |
+| **You want another timeline** | `How fast can we deliver this? Show me the safe and the fast timeline` | The time at four paces, from traditional to fastest, including the weeks spent waiting for the client |
+| **You want another price** | `Price this for volume, cheap and quick` or `What is our lowest price?` | The price five ways, the profit in each, and what you lose if the work takes longer |
 | **You want ideas** | `We want to win this but RM500,000 is tight. Give us ideas` | Up to five ideas, what each does to the price, the catch, and the one to choose |
 | **You need to know more first** | `Do deep research: what does signing in with MyDigital ID really need, and what does it cost us?` | A short report with links, dates and how far to trust each source, and what it changes in our price. It takes a few minutes and uses more of your AI plan |
 | **You already have a price** | `Is RM430,000 reasonable for this?` | How it compares with the government's method, our cost and our lowest accepted profit |
@@ -89,6 +91,7 @@ It says DRAFT because nobody has confirmed the company figures in the sample. Yo
 | Costs and risks | What else do we pay for, and what could go wrong? |
 | Options | What if we take less profit, leave out the optional parts, or the work takes longer? |
 | Questions | What is unclear, what did we assume, and how much could it add? |
+| Pace and pricing | How long at each pace, and what do we earn at each way to price? |
 | Cross-check | What might the agency expect to pay, using the government's method? |
 
 #### How detailed is the costing?
@@ -197,6 +200,35 @@ It picks who does each part, so a simple job stays quick and cheap and a large o
 You do not need to choose anything. Say `keep it cheap` to skip the checker, or `use the best` to run every helper on Opus. [Why these models](skills/tender-price/references/helpers.md#where-this-comes-from).
 
 **The helpers work in Claude Code and Cowork.** In the ordinary Claude chat, ChatGPT and other tools, the AI does the same steps by itself, one after another.
+
+## Pace and pricing
+
+Two settings. Change them for one job in the chat, or save your usual ones in our figures.
+
+**Pace is the timeline we promise.** For the sample tender:
+
+| Pace | Total time | Good for |
+|---|---|---|
+| Safe | 7.6 months | Heavy late penalties, or work that is new to us |
+| Steady | 6.2 months | A team with modern tools |
+| **Fast** (default) | 4.2 months | A team that also reuses ready-made parts |
+| Fastest | 2.9 months | Small, clear jobs with quick approvals |
+
+Each includes 4 weeks of waiting for the client. Fast and fastest are targets. Studies support about 10% to 25% less work, so promise them only if your team has done it before.
+
+**Pricing is how much we charge.** The same sample, with service tax:
+
+| Way | Price | Our profit | If the work takes the traditional time |
+|---|---|---|---|
+| Premium | RM518,125 | RM95,672 | The same |
+| **Standard** (default) | RM476,675 | RM57,403 | The same |
+| Sharp, to beat strong competition | RM443,515 | RM26,788 | The same |
+| Volume, for many small similar jobs | RM415,999 | RM34,918 | Profit RM1,279 |
+| Low, to enter a new market | RM378,181 | None | **Loss of RM33,628** |
+
+Volume needs care. On this sample, a team that is always busy earns about RM79,000 a year with volume and RM104,000 with standard. Volume pays when people would otherwise be idle, or when reused parts cut the work further.
+
+A faster pace does not lower the price by itself. When a low price could lose money, the quotation is held back until you say you accept it. The client sees only the weeks for each stage, never the pace or our cost.
 
 ## Before you send
 

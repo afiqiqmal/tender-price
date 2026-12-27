@@ -3,6 +3,7 @@
 import argparse
 import json
 import math
+import re
 import sys
 import zipfile
 from datetime import date, timedelta
@@ -20,6 +21,11 @@ CHANCE = {"low": 0.1, "medium": 0.3, "high": 0.5}
 WORK = {"new": 1, "change_own": 0.63, "change_other": 0.84, "remove": 0.5}
 # JDN circular 1/2025: 10 hours a point. JDN price catalogue 2.2, example A: RM2,439,191 for 3,311 days
 AGENCY_HOURS, AGENCY_DAY = 10, 2439191 / 3311
+WEEKS = 52 / 12  # in a month
+# Ways to price: the profit figure to use (None is no profit) and the pace the cost is based on (None is our normal speed).
+# Low prices use the steady pace, because studies support that much and not more
+WAYS = {"premium": ("premium_profit_percent", None), "standard": ("profit_percent", None), "sharp": ("lowest_profit_percent", None),
+        "volume": ("volume_profit_percent", "steady"), "low": (None, "steady")}
 ONE = {"days": "day", "months": "month", "sessions": "session", "trips": "trip", "units": "unit", "sets": "set", "users": "user",
        "licences": "licence", "tests": "test", "hours": "hour", "people": "person"}
 # Fixed words in the client quotation
@@ -30,7 +36,9 @@ WORDS = {
            "net": "Price before SST", "tax": "SST {}%", "part": " on taxable items", "total": "Total", "assumes": "This price assumes",
            "page": "tender page", "change": "If the actual need is different, we will confirm the change in price before starting that work.",
            "untaxed": "No SST is charged on", "terms": "Terms", "with": "Optional functions included", "without": "Optional functions not included",
-           "sign": "Approved by: ______________________", "position": "Name and position:"},
+           "sign": "Approved by: ______________________", "position": "Name and position:",
+           "timeline": "Timeline", "weeks": "Week {} to {}", "week": "Week {}", "review": "Your reviews, testing and approvals: about {} weeks in total, spread over the project",
+           "finish": "Ready within about {} weeks from the start date, if each review is returned on time", "stages": {}},
     # Not "SST" in Malay, because in perolehan that also means Surat Setuju Terima
     "ms": {"draft": "DRAF, KADAR BELUM DISAHKAN. BUKAN UNTUK DIHANTAR", "title": "Sebut Harga", "from": "Daripada", "company": "[NAMA SYARIKAT]", "to": "Kepada", "client": "[PELANGGAN]",
            "number": "Nombor sebut harga: [NOMBOR]", "date": "Tarikh: [TARIKH]", "valid": "Sah selama {} hari",
@@ -39,7 +47,10 @@ WORDS = {
            "assumes": "Andaian bagi harga ini", "page": "muka surat",
            "change": "Jika keperluan sebenar berbeza, kami akan mengesahkan perubahan harga sebelum memulakan kerja tersebut.",
            "untaxed": "Cukai perkhidmatan tidak dikenakan ke atas", "terms": "Terma", "with": "Fungsi pilihan yang termasuk", "without": "Fungsi pilihan yang tidak termasuk",
-           "sign": "Diluluskan oleh: ______________________", "position": "Nama dan jawatan:"},
+           "sign": "Diluluskan oleh: ______________________", "position": "Nama dan jawatan:",
+           "timeline": "Jadual pelaksanaan", "weeks": "Minggu {} hingga {}", "week": "Minggu {}", "review": "Semakan, ujian dan kelulusan pihak tuan: kira-kira {} minggu keseluruhan, sepanjang projek",
+           "finish": "Siap dalam kira-kira {} minggu dari tarikh mula, jika setiap semakan dikembalikan tepat pada masa",
+           "stages": {"Start and requirements": "Permulaan dan keperluan", "Design": "Reka bentuk", "Build": "Pembangunan", "Testing": "Pengujian", "Go-live": "Mula guna"}},
 }
 
 
@@ -112,9 +123,18 @@ def check(t, s):
         raise InputError("confirmed: must be true or false")
     if t.get("scope", "full") not in ("full", "required"):
         raise InputError("scope: must be full or required")
-    for key in ("accept_over_budget", "budget_before_sst"):
+    for key in ("accept_over_budget", "budget_before_sst", "accept_low_price", "show_timeline"):
         if not isinstance(t.get(key, False), bool):
             raise InputError(f"{key}: must be true or false")
+    for where, key, allowed in ((t, "pace", rates.PACES), (t, "price_pace", rates.PACES), (t, "pricing", rates.PRICINGS),
+                                (s, "pace", rates.PACES), (s, "pricing", rates.PRICINGS)):
+        if where.get(key) is not None and where[key] not in allowed:
+            raise InputError(f"{key}: must be one of {', '.join(allowed)}, got {where[key]!r}")
+    if t.get("agency_weeks") is not None:
+        number(t["agency_weeks"], "agency_weeks")
+    for pace in rates.PACES[1:]:
+        number(figure(s, f"{pace}_pace_percent"), f"settings {pace}_pace_percent", 1, 100)
+    number(figure(s, "agency_weeks"), "settings agency_weeks")
     for key in ("budget", "price", "margin", "duration_months", "build_months"):
         if t.get(key) is not None:
             number(t[key], key)
@@ -287,13 +307,36 @@ def team_speed(s, past):
             "source": f"the rates file, not your own projects ({len(done)} of 3 finished projects entered)"}
 
 
+def figure(s, key):
+    """A figure that older rates files do not have yet."""
+    return s[key] if s.get(key) is not None else rates.defaults()[key]
+
+
+def pace_hours(s, speed):
+    """Hours a point at each pace. With the company's own speed, its own fast and slow projects set the paces,
+    because that speed already includes the tools the team uses."""
+    h = speed["hours"]
+    if speed.get("own") or s["hours_per_point"] != AGENCY_HOURS:
+        fast, slow = speed.get("fast") or h * 0.7, speed.get("slow") or h * 1.5
+        return {"safe": slow, "steady": h, "fast": (h + fast) / 2, "fastest": fast}
+    return {"safe": h, **{p: h * figure(s, f"{p}_pace_percent") / 100 for p in rates.PACES[1:]}}
+
+
+def way_of(t, s):
+    """The way to price, its profit, and the pace the cost is based on."""
+    way = t.get("pricing") or figure(s, "pricing")
+    profit, pace = WAYS[way]
+    return way, figure(s, profit) if profit else 0, t.get("price_pace") or pace
+
+
 def work_out(t, s, speed, scope=None, margin=None, extra=0, use_price=False, hours=None, change=None):
     scope = scope or t.get("scope", "full")
     fns = [f for f in t.get("functions", []) if scope == "full" or f.get("required", True)]
     raw = sum(points_of(f) for f in fns) + extra
     adjust = 0.65 + (sum(t["factors"]) if t.get("factors") else 35) / 100
     points = raw * adjust
-    per_point = hours or speed["hours"]
+    way, usual_margin, price_pace = way_of(t, s)
+    per_point = hours or (pace_hours(s, speed)[price_pace] if price_pace else speed["hours"])
     days = points * per_point / s["hours_per_day"]
     stages = {n: {"days": days * x["share"] / 100,
                   "roles": {r: days * x["share"] / 100 * x.get(r, 0) / 100 for r in s["day_cost"]}}
@@ -313,7 +356,7 @@ def work_out(t, s, speed, scope=None, margin=None, extra=0, use_price=False, hou
     risks = [{**r, "added": CHANCE[r["chance"]] * r["cost"]} for r in read_risks(t, s)]
     risk = sum(r["added"] for r in risks)
     core = direct + overhead + waiting + risk
-    margin = margin if margin is not None else t["margin"] if t.get("margin") is not None else s["profit_percent"]
+    margin = margin if margin is not None else t["margin"] if t.get("margin") is not None else usual_margin
     over = 1 + s["overhead_percent"] / 100
     # Each client row carries its own overhead and profit. Rows with their own profit are easy to compare with shop
     # prices, so risk and waiting go on the other rows
@@ -335,7 +378,7 @@ def work_out(t, s, speed, scope=None, margin=None, extra=0, use_price=False, hou
     charges = contract_charges(net, tax, t, s)
     cost = core + sum(r[1] for r in charges)
     build_cost = build_share / (1 + margin / 100) + sum(r[1] for r in charges) * build_share / whole
-    return dict(build_name=t.get("build_name") or WORDS[t.get("language", "en")]["build"], scope=scope, functions=fns, raw=raw, adjust=adjust, points=points, per_point=per_point, days=days,
+    return dict(way=way, price_pace=price_pace, build_name=t.get("build_name") or WORDS[t.get("language", "en")]["build"], scope=scope, functions=fns, raw=raw, adjust=adjust, points=points, per_point=per_point, days=days,
                 stages=stages, roles=roles, build=build, warranty=warranty, costs=costs, once=once, monthly=monthly,
                 direct=direct, overhead=overhead, waiting=waiting, risks=risks, risk=risk, core=core, charges=charges, cost=cost, margin=margin,
                 shares=[v / whole for v in shares], taxed=taxed, compare=net if t.get("budget_before_sst") else price,
@@ -361,13 +404,60 @@ def second_opinion(t, s, c):
     return dict(days=days, work=work, other=other, low=middle * 0.9, middle=middle, high=middle * 1.1, gap=gap, says=says)
 
 
-def timing(t, c):
-    """Normal time is 3 x cube root of staff-months (McConnell), with 19 working days in a staff-month (COCOMO II)."""
-    effort = c["days"] / 19
-    if effort < 3:
+def work_months(points, hours, s):
+    """Months of our own work. Traditional time is 3 x cube root of staff-months (McConnell), with 19 working days in a
+    staff-month (COCOMO II). Under 3 staff-months that rule is too long, so time follows the work. A pace under 10 hours a
+    point shortens the time in proportion: the same people finish sooner."""
+    effort = points * max(hours, AGENCY_HOURS) / s["hours_per_day"] / 19
+    return min(3 * effort ** (1 / 3), effort * 3 ** (1 / 3)) * min(hours / AGENCY_HOURS, 1)
+
+
+def timing(t, s, speed, c):
+    if not c["points"]:
         return None
-    normal, given = 3 * effort ** (1 / 3), t.get("build_months")
-    return dict(normal=normal, given=given, people=effort / (given or normal), rushed=bool(given) and given < normal * 0.85)
+    wait = (t["agency_weeks"] if t.get("agency_weeks") is not None else figure(s, "agency_weeks")) / WEEKS
+    paces = {}
+    for p, h in pace_hours(s, speed).items():
+        months = work_months(c["points"], h, s)
+        paces[p] = dict(hours=h, months=months, total=months + wait, people=c["points"] * h / s["hours_per_day"] / 19 / months)
+    chosen, given = t.get("pace") or figure(s, "pace"), t.get("build_months")
+    fits = None if not given else next((p for p in rates.PACES if paces[p]["total"] <= given), "none")
+    return dict(paces=paces, chosen=chosen, given=given, fits=fits, wait=wait, late=bool(given) and paces[chosen]["total"] > given,
+                proven=bool(speed.get("own")))
+
+
+def ways_to_price(t, s, speed):
+    """The same list priced each way, and what is left if the work takes the traditional time."""
+    base = {**t, "margin": None, "price": None, "price_pace": None}
+    safe, rows = pace_hours(s, speed)["safe"], []
+    for way in WAYS:
+        x = work_out({**base, "pricing": way}, s, speed)
+        months = work_months(x["points"], x["per_point"], s) if x["points"] else None
+        rows.append(dict(way=way, margin=x["margin"], price=x["price"], net=x["net"], profit=x["profit"], compare=x["compare"], months=months, days=x["days"],
+                         slip=x["net"] - work_out({**base, "pricing": way}, s, speed, hours=safe)["cost"] if x["points"] else x["profit"]))
+    usual = next(r["profit"] for r in rows if r["way"] == "standard")
+    for r in rows:
+        r["jobs"] = math.ceil(usual / r["profit"] - 0.001) if r["profit"] > 0.5 else None
+        r["a_year"] = 12 / r["months"] if r["months"] else None
+        r["year_profit"] = r["profit"] * r["a_year"] if r["months"] else None
+    return rows
+
+
+def client_timeline(t, s, a, words):
+    """Weeks for each stage, for the quotation. Only the time, never the pace or the reason."""
+    o = a["time"]
+    if not o or not t.get("show_timeline", True):
+        return []
+    pace = o["paces"][o["chosen"]]
+    weeks, wait, at, rows = pace["months"] * WEEKS, math.ceil(o["wait"] * WEEKS - 0.001), 0, []
+    for name, stage in s["stages"].items():
+        if stage["share"]:
+            first, at = math.floor(at + 0.001) + 1, at + weeks * stage["share"] / 100
+            last = max(first, math.ceil(at - 0.001))
+            rows.append((words["stages"].get(name, name), words["week"].format(first) if first == last else words["weeks"].format(first, last)))
+    if wait:
+        rows.append((words["review"].format(wait), ""))
+    return rows + [(words["finish"].format(math.ceil(weeks - 0.001) + wait), "")]
 
 
 def similar_awards(t, c):
@@ -384,7 +474,7 @@ def what_fits(t, s, speed, budget):
     least = s["lowest_profit_percent"]
     without = work_out({**t, "functions": []}, s, speed, margin=least)
     now = work_out(t, s, speed, margin=least)["compare"]
-    hours = speed["hours"] * (budget - without["compare"]) / (now - without["compare"])
+    hours = work_out(t, s, speed)["per_point"] * (budget - without["compare"]) / (now - without["compare"])
     biggest = sorted((x for x in without["costs"] if x["total"]), key=lambda x: -x["total"])[:3]
     return dict(hours=hours if hours >= 1 else None, without_build=without["compare"], biggest=biggest)
 
@@ -413,20 +503,28 @@ def assess(t, s, speed):
     low = round(c["price"]) < round(c["lowest"])
     high = budget is not None and round(c["compare"]) > budget
     missing = [x["name"] for x in c["costs"] if x["rate"] is None]
-    thin = c["profit"] < c["core"] * s["lowest_profit_percent"] / 100 - 0.5
+    on_purpose = c["way"] == "low" and t.get("price") is None and t.get("margin") is None
+    thin = not on_purpose and c["profit"] < c["core"] * s["lowest_profit_percent"] / 100 - 0.5
+    safe_hours = pace_hours(s, speed)["safe"]
+    # What is left if the work takes the traditional time, only when the price counts on being faster
+    slip = c["net"] - work_out(t, s, speed, hours=safe_hours)["cost"] if c["functions"] and c["price_pace"] and c["per_point"] < safe_hours else None
+    risky = on_purpose or (slip is not None and slip < 0)
     wait = ("Get the missing prices first" if missing else
             "Do not quote yet. Have the list and the answers confirmed first" if not t.get("confirmed") else
-            "Do not quote yet. Confirm the company figures first" if s.get("sample_rates") else None)
+            "Do not quote yet. Confirm the company figures first" if s.get("sample_rates") else
+            "Do not quote yet. Decide first if you accept the risk of this low price" if risky and not t.get("accept_low_price") else None)
     if low:
         verdict = f"TOO LOW. You would lose {rm(-c['profit'])}"
     elif high:
         verdict = f"OVER BUDGET by {rm(c['compare'] - budget)}"
     elif thin:
         verdict = f"THIN PROFIT. {rm(c['profit'])} is under your {s['lowest_profit_percent']:g}% minimum"
+    elif on_purpose:
+        verdict = "LOW ON PURPOSE. No profit" + (f", and it covers full cost only at the {c['price_pace']} pace" if slip is not None else "")
     elif budget is None:
         verdict = "Covers cost. Client budget unknown"
     else:
-        verdict = f"{'' if wait else 'SAFE. '}{rm(budget - c['compare'])} under budget{', first estimate only' if wait and not missing else ''}"
+        verdict = f"{'' if wait or risky else 'SAFE. '}{rm(budget - c['compare'])} under budget{', first estimate only' if wait and not missing else ''}"
     if missing:
         verdict = f"INCOMPLETE. No price yet for {', '.join(missing)}, so the real price is higher. So far: {verdict}"
     accepted = high and t.get("accept_over_budget")
@@ -463,6 +561,8 @@ def assess(t, s, speed):
              ("Monthly costs rise 50%", c["monthly"] * 0.5 * over)]
     wrong = [w for w in wrong if w[1] > 0]
     blocks = []
+    if risky and not t.get("accept_low_price"):
+        blocks.append("The low price is not accepted yet. " + (f"It loses {rm(-slip)} if the work takes the traditional time" if slip is not None and slip < 0 else "It leaves no profit"))
     if not t.get("confirmed"):
         blocks.append("The function list, costs and answers are not confirmed yet")
     if missing:
@@ -479,6 +579,8 @@ def assess(t, s, speed):
                         + ". Confirm them or give new ones before this price goes to a client")
     if c["functions"] and not speed.get("own", speed["fast"] is not None):
         warnings.append(f"Work speed is {speed['hours']:g} hours a point from {speed['source']}. Your team may be faster or slower")
+    if slip is not None:
+        warnings.append(f"This price counts on the {c['price_pace']} pace. If the work takes the traditional time, {'it loses ' + rm(-slip) if slip < 0 else 'profit drops to ' + rm(slip)}")
     if not c["risks"]:
         warnings.append("No risks listed, so nothing is set aside for them")
     if budget is None:
@@ -487,22 +589,35 @@ def assess(t, s, speed):
         warnings.append("The budget is compared with the price including SST. Agencies compare service prices without it (PK 1.13), so ask which one the budget means")
     span = None
     if c["functions"] and speed["fast"] and speed["slow"]:
-        ends = [work_out(t, s, speed, hours=speed[k]) for k in ("fast", "slow")]
-        span = dict(low=ends[0]["price"], high=ends[1]["price"], slow_profit=c["net"] - ends[1]["cost"])
+        # The fast and slow figures sit around our normal speed, so they move with the pace the price is based on
+        fast, slow = (speed[k] * c["per_point"] / speed["hours"] for k in ("fast", "slow"))
+        ends = [work_out(t, s, speed, hours=h) for h in (fast, slow)]
+        span = dict(low=ends[0]["price"], high=ends[1]["price"], slow_profit=c["net"] - ends[1]["cost"], fast=fast, slow=slow)
         if span["slow_profit"] < 0:
-            warnings.append(f"If the team needs {speed['slow']:g} hours a point, this price loses {rm(-span['slow_profit'])}")
+            warnings.append(f"If the team needs {slow:g} hours a point, this price loses {rm(-span['slow_profit'])}")
         if budget is not None and not high and round(ends[1]["compare"]) > budget:
             warnings.append(f"Priced for a slow team, this job would be {rm(ends[1]['compare'] - budget)} over the client budget")
     if t.get("closing"):
         ends = day(t["closing"], "closing") + timedelta(days=t.get("valid_days") or 90)
         warnings += [f"The supplier price for {x['name']} ends on {x['quote_until']}, before our quotation ends on {ends}. Ask for a longer one"
                      for x in c["costs"] if x["quote_until"] and day(x["quote_until"], x["name"]) < ends]
-    time = timing(t, c)
-    if time and time["rushed"]:
-        warnings.append(f"The time given is {time['given']:g} months. Work of this size normally takes about {time['normal']:.0f}, and rushing costs more")
+    time = timing(t, s, speed, c)
+    if time:
+        pace, safe = time["paces"][time["chosen"]], time["paces"]["safe"]
+        if time["late"]:
+            warnings.append(f"The time given is {time['given']:g} months, but the {time['chosen']} pace needs about {pace['total']:.1f} with the client's reviews. "
+                            + ("No pace fits, so ask for more time or a smaller scope" if time["fits"] == "none" else f"The {time['fits']} pace fits"))
+            if t.get("show_timeline", True):
+                blocks.append("The timeline is longer than the time the client gives")
+        elif time["given"] and time["given"] < safe["total"]:
+            warnings.append(f"The time given is {time['given']:g} months. The traditional time is about {safe['total']:.1f} with the client's reviews, so delivery on time depends on the {time['chosen']} pace")
+        if time["chosen"] in ("fast", "fastest") and not time["proven"]:
+            warnings.append(f"The {time['chosen']} pace is a target, not proven by your own projects. Published studies support about 10% to 25% less work, so promise it only if the team has done it before")
+        if t.get("show_timeline", True) and any(re.match(r"\s*(delivery|completion|penghantaran|tempoh (siap|pelaksanaan))\b", str(x), re.I) for x in t.get("terms", [])):
+            warnings.append("The terms and the timeline both give a delivery time. Check that they agree, or leave one out")
     fit = what_fits(t, s, speed, budget) if best is None and c["functions"] else None
     return c, dict(verdict=verdict, advice=advice, options=options, fit=fit, questions=questions, wrong=wrong, blocks=blocks, warnings=warnings,
-                   floor=work_out(t, s, speed, margin=s["lowest_profit_percent"])["price"], span=span, second=second_opinion(t, s, c), time=time, similar=similar_awards(t, c))
+                   floor=work_out(t, s, speed, margin=s["lowest_profit_percent"])["price"], span=span, second=second_opinion(t, s, c), time=time, similar=similar_awards(t, c), ways=ways_to_price(t, s, speed))
 
 
 def quote_rows(c, words=WORDS["en"]):
@@ -639,7 +754,7 @@ def write_excel(path, t, s, speed, c, a):
              ("Final points", "", "", "", round(c["points"], 1))]
     if c["functions"]:
         sheet("Functions", (26, 34, 22, 10, 10, 16, 14, 10, 22), rows, "Points measure size. A bigger function has more points")
-    rows = [("#", "Step", "Result", "How it is worked out"), ("Hours", round(c["points"] * c["per_point"], 1), f"{c['points']:.1f} points x {c['per_point']:.2f} hours, from {speed['source']}"),
+    rows = [("#", "Step", "Result", "How it is worked out"), ("Hours", round(c["points"] * c["per_point"], 1), f"{c['points']:.1f} points x {c['per_point']:.2f} hours, " + (f"the {c['price_pace']} pace" if c["price_pace"] else f"from {speed['source']}")),
             ("Man-days", round(c["days"], 1), f"Hours / {s['hours_per_day']:g}"), (),
             ("#", "Role", "Days", "Day cost, RM", "Total, RM")]
     rows += [(r, round(x["days"], 1), float(x["rate"]), r0(x["cost"])) for r, x in c["roles"].items()]
@@ -658,9 +773,18 @@ def write_excel(path, t, s, speed, c, a):
     if a["span"]:
         rows += [(), ("#", "Team speed", "Full cost, RM", "Profit left, RM")]
         for k in ("fast", "slow"):
-            x = work_out(t, s, speed, hours=speed[k])
-            rows.append((f"{k.title()} team, {speed[k]:.1f} hours a point", r0(x["cost"]), r0(c["net"] - x["cost"])))
+            x = work_out(t, s, speed, hours=a["span"][k])
+            rows.append((f"{k.title()} team, {a['span'][k]:.1f} hours a point", r0(x["cost"]), r0(c["net"] - x["cost"])))
     sheet("Options", (46, 20, 18, 14), rows)
+    rows = [("#", "Way to price", "Price with SST, RM", "Profit, RM", "Profit if the work takes the traditional time, RM", "Jobs for the same profit as one standard job", "Jobs a year for one team, at most", "Profit a year if the team is always busy, RM", "Meaning")]
+    rows += [(x["way"].title() + (", chosen" if x["way"] == c["way"] else ""), r0(x["price"]), r0(x["profit"]), r0(x["slip"]), x["jobs"] or "Never",
+              round(x["a_year"], 1) if x["a_year"] else "", r0(x["year_profit"]) if x["a_year"] else "", f"{x['margin']:g}% profit" + (f", cost at the {WAYS[x['way']][1]} pace" if WAYS[x["way"]][1] else "")) for x in a["ways"]]
+    if a["time"]:
+        o = a["time"]
+        rows += [(), ("#", "Pace", "Our work, months", "With the client's reviews, months", "People at the same time", "Hours for one size point")]
+        rows += [(p.title() + (", chosen" if p == o["chosen"] else ""), round(x["months"], 1), round(x["total"], 1), round(x["people"], 1), round(x["hours"], 1)) for p, x in o["paces"].items()]
+        rows += [("Time the client gives, months", "", o["given"] or "Not known")]
+    sheet("Pace and pricing", (34, 18, 18, 24, 22, 20, 22, 40), rows, "Internal. The price does not follow the pace unless you choose volume, low or price_pace")
     rows = [("#", "Question for the agency", "Function", "Page", "Answer used in the price", "If the answer is bigger", "Price goes up, RM")]
     rows += [(q["question"], q["function"], str(q["page"]), q["answer"], q["bigger"], "Needs the price first" if q["extra"] is None else r0(q["extra"])) for q in a["questions"]]
     if a["questions"]:
@@ -678,11 +802,6 @@ def write_excel(path, t, s, speed, c, a):
         rows += [("#", "Similar work already awarded", "Price, RM", "Year and source")]
         rows += [(x["name"], r0(x["price"]), f"{x['year']}, {x['source']}") for x in a["similar"]["rows"]]
         rows += [("Middle of these", r0(a["similar"]["middle"]), "Compare only if the size and length are close"), ()]
-    if a["time"]:
-        o = a["time"]
-        rows += [("#", "Time and people", "", ""), ("Normal build time, months", round(o["normal"], 1), "3 x cube root of the staff-months"),
-                 ("Build time given, months", o["given"] or "Not known", "Too short, rushing costs more" if o["rushed"] else ""),
-                 ("People needed at the same time", round(o["people"], 1), "")]
     if rows:
         sheet("Cross-check", (46, 18, 90), rows, "A second look, not used to work out the price")
     wb.save(path)
@@ -721,6 +840,9 @@ def write_quote(path, t, s, c, a):
     if free and s["sst_percent"]:
         body += para("", after=120) + para(w["untaxed"] + ": " + ", ".join(free))
     optional = [f["name"] for f in t.get("functions", []) if not f.get("required", True) and f["type"] not in ("ILF", "EIF")]
+    plan = client_timeline(t, s, a, w)
+    if plan:
+        body += para("", after=120) + para(w["timeline"], True, 24) + "".join(para(f"{n}: {when}" if when else n) for n, when in plan)
     if t.get("terms"):
         body += para("", after=120) + para(w["terms"], True, 24) + "".join(para(f"{i}. {x}") for i, x in enumerate(t["terms"], 1))
     if optional:
@@ -791,8 +913,19 @@ def main():
     if a["similar"]:
         print(f"Similar awards: {rm(a['similar']['low'])} to {rm(a['similar']['high'])}, middle {rm(a['similar']['middle'])}")
     if a["time"]:
-        given = f"{a['time']['given']:g} months given" if a["time"]["given"] else "build time not given"
-        print(f"Build time: about {a['time']['normal']:.0f} months is normal, {given}, {a['time']['people']:.1f} people at a time")
+        o2 = a["time"]
+        print("\nPace, our work and then the total with the client's reviews:")
+        for p, x in o2["paces"].items():
+            print(f"- {p}: {x['months']:.1f} months, {x['total']:.1f} in total, {x['people']:.1f} people at a time{', CHOSEN' if p == o2['chosen'] else ''}")
+        print(f"Time the client gives: {o2['given']:g} months" if o2["given"] else "Time the client gives: not known")
+    print("\nWays to price, with SST:")
+    for x in a["ways"]:
+        jobs = f", {x['jobs']} jobs for the profit of one standard job" if x["jobs"] and x["jobs"] > 1 else ""
+        year = f", one team can do about {x['a_year']:.1f} a year for {rm(x['year_profit'])} profit" if x["a_year"] else ""
+        slip = f", {rm(x['slip'])} if the work takes the traditional time" if round(x["slip"]) != round(x["profit"]) else ""
+        over = f", over the client budget by {rm(x['compare'] - t['budget'])}" if t.get("budget") is not None and round(x["compare"]) > t["budget"] else ""
+        print(f"- {x['way']}: {rm(x['price'])}, profit {rm(x['profit'])}{slip}{jobs}{year}{over}{', CHOSEN' if x['way'] == c['way'] else ''}")
+    print()
     if o.compare:
         print(f"\nCompared with {o.compare}:")
         for label, k in (("Price with SST", "price"), ("Price before SST", "net"), ("Profit", "profit")):

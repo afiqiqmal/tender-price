@@ -327,15 +327,89 @@ class PriceTest(unittest.TestCase):
         self.assertEqual([round(P.points_of({**f, "work": w}), 2) for w in ("new", "change_own", "change_other", "remove")], [4, 2.52, 3.36, 2])
 
     def test_range_second_opinion_time_and_awards(self):
-        self.t["build_months"] = 3
+        self.t["build_months"], self.t["pace"] = 3, "safe"
         self.t["similar"] = [{"name": n, "price": p, "year": 2026, "source": "test"} for n, p in (("a", 300000), ("b", 500000), ("c", 900000))]
         c, a = self.run_it()
         self.assertTrue(a["span"]["low"] < c["price"] < a["span"]["high"])
         self.assertAlmostEqual(a["second"]["work"], 179 * 10 / 8 * 2439191 / 3311)
-        self.assertEqual((a["time"]["rushed"], a["similar"]["middle"]), (True, 500000))
+        self.assertEqual((a["time"]["late"], a["similar"]["middle"]), (True, 500000))
         self.t["similar"][0].pop("source")
         with self.assertRaisesRegex(P.InputError, "source"):
             self.run_it()
+
+    def default_run(self, **changes):
+        s = {**R.defaults(), "sample_rates": False}
+        speed = {"hours": 10, "fast": 7, "slow": 15, "own": False, "source": "test"}
+        t = {**self.t, "budget": None, "price": None, "margin": None, **changes}
+        P.check(t, s)
+        return t, s, *P.assess(t, s, speed)
+
+    def test_pace_moves_the_timeline_and_not_the_price(self):
+        runs = {p: self.default_run(pace=p) for p in R.PACES}
+        self.assertEqual(len({round(r[2]["price"]) for r in runs.values()}), 1)
+        paces = runs["fast"][3]["time"]["paces"]
+        for p, share in (("steady", 0.8), ("fast", 0.5), ("fastest", 0.3)):
+            self.assertAlmostEqual(paces[p]["months"], paces["safe"]["months"] * share)
+            self.assertAlmostEqual(paces[p]["people"], paces["safe"]["people"])
+            self.assertAlmostEqual(paces[p]["total"] - paces[p]["months"], 4 / P.WEEKS)
+        said = {p: any("target, not proven" in w for w in r[3]["warnings"]) for p, r in runs.items()}
+        self.assertEqual(said, {"safe": False, "steady": False, "fast": True, "fastest": True})
+
+    def test_time_too_short_holds_the_quotation(self):
+        total = self.default_run()[3]["time"]["paces"]
+        a = self.default_run(pace="safe", build_months=total["steady"]["total"] + 0.1)[3]
+        self.assertEqual((a["time"]["late"], a["time"]["fits"]), (True, "steady"))
+        self.assertIn("The timeline is longer than the time the client gives", a["blocks"])
+        self.assertEqual(self.default_run(pace="safe", build_months=1, show_timeline=False)[3]["blocks"], [])
+        self.assertEqual(self.default_run(build_months=0.5)[3]["time"]["fits"], "none")
+
+    def test_small_job_time_follows_the_work(self):
+        s = R.defaults()
+        self.assertLess(P.work_months(10, 10, s), 1)
+        edge = 3 * 19 * 8 / 10  # points in 3 staff-months, where the two rules meet
+        self.assertAlmostEqual(P.work_months(edge * 0.9999, 10, s), P.work_months(edge * 1.0001, 10, s), 2)
+
+    def test_low_prices_show_the_loss_and_need_a_yes(self):
+        ways = {w["way"]: w for w in self.default_run()[3]["ways"]}
+        prices = [ways[w]["price"] for w in ("premium", "standard", "sharp", "volume", "low")]
+        self.assertEqual(prices, sorted(prices, reverse=True))
+        self.assertAlmostEqual(ways["low"]["profit"], 0, 2)
+        self.assertLess(ways["low"]["slip"], 0)
+        self.assertIsNone(ways["low"]["jobs"])
+        self.assertAlmostEqual(ways["volume"]["year_profit"], ways["volume"]["profit"] * 12 / ways["volume"]["months"])
+        self.assertAlmostEqual(ways["standard"]["slip"], ways["standard"]["profit"])
+        _, _, c, a = self.default_run(pricing="low", budget=10**7)
+        self.assertAlmostEqual(c["price"], ways["low"]["price"])
+        self.assertIn("low price is not accepted", " ".join(a["blocks"]))
+        self.assertIn("accept the risk", a["advice"])
+        a = self.default_run(pricing="low", budget=10**7, accept_low_price=True)[3]
+        self.assertEqual(a["blocks"], [])
+        self.assertTrue(a["verdict"].startswith("LOW ON PURPOSE") and "SAFE" not in a["verdict"])
+        self.assertTrue(self.default_run(pricing="low", accept_low_price=True, price=1000)[3]["verdict"].startswith("TOO LOW"))
+
+    def test_own_speed_is_not_made_faster_twice(self):
+        s = R.defaults()
+        own = {"hours": 5, "fast": 4, "slow": 7, "own": True}
+        self.assertEqual(P.pace_hours(s, own), {"safe": 7, "steady": 5, "fast": 4.5, "fastest": 4})
+        self.assertEqual(P.pace_hours({**s, "hours_per_point": 6}, {**own, "own": False})["steady"], 5)
+
+    def test_unknown_pace_or_pricing_is_named(self):
+        for key in ("pace", "price_pace", "pricing"):
+            with self.assertRaisesRegex(P.InputError, key):
+                self.default_run(**{key: "turbo"})
+
+    def test_quotation_shows_weeks_and_not_how(self):
+        import zipfile
+        for language, title in (("en", "Timeline"), ("ms", "Jadual pelaksanaan")):
+            t, s, c, a = self.default_run(language=language)
+            rows = P.client_timeline(t, s, a, P.WORDS[language])
+            self.assertEqual(len(rows), 7)
+            with tempfile.TemporaryDirectory() as d:
+                P.write_quote(Path(d) / "q.docx", t, s, c, a)
+                xml = zipfile.ZipFile(Path(d) / "q.docx").read("word/document.xml").decode()
+            self.assertIn(title, xml)
+            self.assertIsNone(re.search(r"\b(AI|pace|modern|volume|standard|traditional)\b", xml))
+            self.assertEqual(P.client_timeline({**t, "show_timeline": False}, s, a, P.WORDS[language]), [])
 
     def test_yearly_penalty_uses_budget(self):
         self.t["budget"] = 365000
@@ -432,6 +506,22 @@ class RatesTest(unittest.TestCase):
                         r[0].value, r[1].value = R.OLD_CONFIRMED, answer
                 wb.save(f)
                 self.assertIs(R.load(f)[0]["sample_rates"], draft)
+
+    def test_older_form_reads_without_the_new_lines(self):
+        from openpyxl import load_workbook
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "r.xlsx"
+            R.write_form(f, R.merge(R.defaults(), {"pace": "steady", "pricing": "volume"}))
+            self.assertEqual([R.load(f)[0][k] for k in ("pace", "pricing")], ["steady", "volume"])
+            wb = load_workbook(f)
+            ws, new = wb["Company"], {label for key, label, _ in R.FIGURES if key in R.NEW_LINES}
+            for i in range(ws.max_row, 3, -1):
+                if ws.cell(i, 1).value in new:
+                    ws.delete_rows(i)
+            wb.save(f)
+            self.assertEqual([R.load(f)[0][k] for k in ("pace", "pricing")], ["fast", "standard"])
+        with self.assertRaisesRegex(R.RatesError, "pace"):
+            R.merge(R.defaults(), {"pace": "turbo"})
 
     def test_work_speed_in_everyday_words(self):
         s = R.merge(R.defaults(), {"days_for_a_simple_form": 4})
